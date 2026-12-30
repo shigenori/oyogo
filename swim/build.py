@@ -121,37 +121,15 @@ REDIRECT = """<!doctype html>
 """
 
 
-# 公開済みの言語別 URL も、同じ言語の利用規約の該当箇所に案内する。
-COMMERCE_REDIRECT = """<!doctype html>
-<html lang="{lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=../terms/#commerce">
-<title>{title}</title>
-</head>
-<body><a href="../terms/#commerce">{title}</a></body>
-</html>
-"""
-
-
 def build_redirects():
     """言語を決めない入口（swim/<page>/）。開いた端末の言語で ja/ か en/ へ進む。"""
-    for lang, strings in SITE["languages"].items():
-        target = OUT / lang / "commerce" / "index.html"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(COMMERCE_REDIRECT.format(
-            lang=lang, title=html.escape(strings["commerce"])
-        ), encoding="utf-8")
-
-    for page in [*PAGES, "commerce"]:
+    for page in PAGES:
         if page == "index":
             continue
-        destination = "terms/#commerce" if page == "commerce" else f"{page}/"
         title = " / ".join(SITE["languages"][lang][page] for lang in ("ja", "en"))
         target = OUT / page / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(REDIRECT.format(title=html.escape(title), destination=destination), encoding="utf-8")
+        target.write_text(REDIRECT.format(title=html.escape(title), destination=f"{page}/"), encoding="utf-8")
         print("wrote", target.relative_to(OUT.parent.parent))
 
 
