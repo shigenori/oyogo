@@ -1,0 +1,30 @@
+{
+  "$comment": "operator は運営者名、contact はお問い合わせ先、effective は施行日。全ページに入る。",
+  "operator": "Shigenori Yamasaki",
+  "contact": "sig.apps.support+oyogo-swim@gmail.com",
+  "year": "2026",
+  "languages": {
+    "ja": {
+      "label": "日本語",
+      "app": "およGO",
+      "nav": "サイト内のページ",
+      "privacy": "プライバシーポリシー",
+      "terms": "利用規約",
+      "commerce": "特定商取引法にもとづく表記",
+      "support": "サポート",
+      "effective": "2027年1月1日",
+      "trademark": "Apple、Apple Watch、iPhone は、米国その他の国や地域で登録された Apple Inc. の商標です。"
+    },
+    "en": {
+      "label": "English",
+      "app": "Oyo GO Swim",
+      "nav": "Site pages",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Use",
+      "commerce": "Commerce Disclosure (Japan)",
+      "support": "Support",
+      "effective": "January 1, 2027",
+      "trademark": "Apple, Apple Watch, and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions."
+    }
+  }
+}

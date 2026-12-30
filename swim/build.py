@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""content/ の本文を共通のヘッダーとフッターで包み、公開用の HTML を ../docs/swim/ に書き出す。
+
+使い方: python3 swim/build.py
+  content/<lang>/<page>.html  →  docs/swim/<lang>/index.html（page が index のとき）または docs/swim/<lang>/<page>/index.html
+  assets/ と index.html（言語を見て振り分ける入口）は、そのまま docs/swim/ へ写す。
+本文の1行目は「<!-- title: … | description: … -->」。運営者名・連絡先・施行日は site.json から入れる。
+"""
+import html
+import json
+import pathlib
+import re
+import shutil
+
+ROOT = pathlib.Path(__file__).parent
+OUT = ROOT.parent / "docs" / "swim"
+SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
+PAGES = ["index", "privacy", "terms", "commerce", "support"]
+
+LAYOUT = """<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:type" content="website">
+<link rel="icon" href="{root}assets/icon.png">
+<link rel="apple-touch-icon" href="{root}assets/icon.png">
+<link rel="alternate" hreflang="{other}" href="{other_href}">
+<link rel="stylesheet" href="{root}assets/style.css?v=6">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="{home}"><img src="{root}assets/icon.png" alt="" width="40" height="40">{app}</a>
+<a class="lang" href="{other_href}" lang="{other}" hreflang="{other}">{other_label}</a>
+</div></header>
+<main>
+{body}
+</main>
+<footer class="site-footer"><div class="wrap">
+<nav aria-label="{nav_label}">
+<a href="{home}">{app}</a>
+<a href="{home}privacy/">{t_privacy}</a>
+<a href="{home}terms/">{t_terms}</a>
+<a href="{home}commerce/">{t_commerce}</a>
+<a href="{home}support/">{t_support}</a>
+</nav>
+<p>© {year} {operator}</p>
+<p>{trademark}</p>
+</div></footer>
+</body>
+</html>
+"""
+
+
+def build():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True)
+    shutil.copytree(ROOT / "assets", OUT / "assets", ignore=shutil.ignore_patterns(".DS_Store"))
+    shutil.copy(ROOT / "index.html", OUT / "index.html")
+    for lang, strings in SITE["languages"].items():
+        other = "en" if lang == "ja" else "ja"
+        for page in PAGES:
+            source = (ROOT / "content" / lang / f"{page}.html").read_text(encoding="utf-8")
+            head = re.match(r"<!-- title: (.*?) \| description: (.*?) -->\n", source)
+            assert head, f"{lang}/{page}: 1行目に title と description が要る"
+            depth = 1 if page == "index" else 2
+            root = "../" * depth
+            home = "./" if page == "index" else "../"
+            tail = "" if page == "index" else f"{page}/"
+            values = {
+                "contact": SITE["contact"],
+                "operator": SITE["operator"],
+                "effective": strings["effective"],
+                "app": strings["app"],
+                "root": root,
+            }
+            body = source[head.end():]
+            for key, value in values.items():
+                body = body.replace("{{" + key + "}}", html.escape(value))
+            left = re.findall(r"\{\{.*?\}\}", body)
+            assert not left, f"{lang}/{page}: 置き換えられなかった印 {left}"
+            out = LAYOUT.format(
+                lang=lang, title=html.escape(head.group(1)), description=html.escape(head.group(2)),
+                root=root, home=home, other=other, other_href=f"{root}{other}/{tail}",
+                other_label=SITE["languages"][other]["label"], body=body.strip(),
+                app=html.escape(strings["app"]), nav_label=strings["nav"],
+                t_privacy=strings["privacy"], t_terms=strings["terms"], t_commerce=strings["commerce"], t_support=strings["support"],
+                year=SITE["year"], operator=html.escape(SITE["operator"]), trademark=strings["trademark"],
+            )
+            target = OUT / lang / tail / "index.html"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(out, encoding="utf-8")
+            print("wrote", target.relative_to(OUT.parent.parent))
+
+
+if __name__ == "__main__":
+    build()
