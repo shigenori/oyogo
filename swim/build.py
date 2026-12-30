@@ -98,5 +98,42 @@ def build():
             print("wrote", target.relative_to(OUT.parent.parent))
 
 
+REDIRECT = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+<script>
+  // 端末の言語が日本語なら日本語のページへ、それ以外は英語のページへ進む（アプリや App Store からは、言語を決めないこの URL を開く）。
+  var ja = (navigator.languages || [navigator.language || ""]).some(function (l) {{ return /^ja\\b/i.test(l); }});
+  location.replace(ja ? "../ja/{page}/" : "../en/{page}/");
+</script>
+</head>
+<body>
+<main class="doc"><div class="wrap">
+<h1>{title}</h1>
+<p><a href="../ja/{page}/" lang="ja">日本語</a> · <a href="../en/{page}/">English</a></p>
+</div></main>
+</body>
+</html>
+"""
+
+
+def build_redirects():
+    """言語を決めない入口（swim/<page>/）。開いた端末の言語で ja/ か en/ へ進む。"""
+    for page in PAGES:
+        if page == "index":
+            continue
+        title = " / ".join(SITE["languages"][lang][page] for lang in ("ja", "en"))
+        target = OUT / page / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(REDIRECT.format(title=html.escape(title), page=page), encoding="utf-8")
+        print("wrote", target.relative_to(OUT.parent.parent))
+
+
 if __name__ == "__main__":
     build()
+    build_redirects()
