@@ -15,7 +15,7 @@ import shutil
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT.parent / "docs" / "swim"
 SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
-PAGES = ["index", "privacy", "terms", "commerce", "support"]
+PAGES = ["index", "privacy", "terms", "support"]
 
 LAYOUT = """<!doctype html>
 <html lang="{lang}">
@@ -45,7 +45,6 @@ LAYOUT = """<!doctype html>
 <a href="{home}">{app}</a>
 <a href="{home}privacy/">{t_privacy}</a>
 <a href="{home}terms/">{t_terms}</a>
-<a href="{home}commerce/">{t_commerce}</a>
 <a href="{home}support/">{t_support}</a>
 </nav>
 <p>© {year} {operator}</p>
@@ -89,7 +88,7 @@ def build():
                 root=root, home=home, other=other, other_href=f"{root}{other}/{tail}",
                 other_label=SITE["languages"][other]["label"], body=body.strip(),
                 app=html.escape(strings["app"]), nav_label=strings["nav"],
-                t_privacy=strings["privacy"], t_terms=strings["terms"], t_commerce=strings["commerce"], t_support=strings["support"],
+                t_privacy=strings["privacy"], t_terms=strings["terms"], t_support=strings["support"],
                 year=SITE["year"], operator=html.escape(SITE["operator"]), trademark=strings["trademark"],
             )
             target = OUT / lang / tail / "index.html"
@@ -109,28 +108,50 @@ REDIRECT = """<!doctype html>
 <script>
   // 端末の言語が日本語なら日本語のページへ、それ以外は英語のページへ進む（アプリや App Store からは、言語を決めないこの URL を開く）。
   var ja = (navigator.languages || [navigator.language || ""]).some(function (l) {{ return /^ja\\b/i.test(l); }});
-  location.replace(ja ? "../ja/{page}/" : "../en/{page}/");
+  location.replace(ja ? "../ja/{destination}" : "../en/{destination}");
 </script>
 </head>
 <body>
 <main class="doc"><div class="wrap">
 <h1>{title}</h1>
-<p><a href="../ja/{page}/" lang="ja">日本語</a> · <a href="../en/{page}/">English</a></p>
+<p><a href="../ja/{destination}" lang="ja">日本語</a> · <a href="../en/{destination}">English</a></p>
 </div></main>
 </body>
 </html>
 """
 
 
+# 公開済みの言語別 URL も、同じ言語の利用規約の該当箇所に案内する。
+COMMERCE_REDIRECT = """<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=../terms/#commerce">
+<title>{title}</title>
+</head>
+<body><a href="../terms/#commerce">{title}</a></body>
+</html>
+"""
+
+
 def build_redirects():
     """言語を決めない入口（swim/<page>/）。開いた端末の言語で ja/ か en/ へ進む。"""
-    for page in PAGES:
+    for lang, strings in SITE["languages"].items():
+        target = OUT / lang / "commerce" / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(COMMERCE_REDIRECT.format(
+            lang=lang, title=html.escape(strings["commerce"])
+        ), encoding="utf-8")
+
+    for page in [*PAGES, "commerce"]:
         if page == "index":
             continue
+        destination = "terms/#commerce" if page == "commerce" else f"{page}/"
         title = " / ".join(SITE["languages"][lang][page] for lang in ("ja", "en"))
         target = OUT / page / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(REDIRECT.format(title=html.escape(title), page=page), encoding="utf-8")
+        target.write_text(REDIRECT.format(title=html.escape(title), destination=destination), encoding="utf-8")
         print("wrote", target.relative_to(OUT.parent.parent))
 
 
