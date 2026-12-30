@@ -45,7 +45,6 @@ LAYOUT = """<!doctype html>
 <a href="{home}">{app}</a>
 <a href="{home}privacy/">{t_privacy}</a>
 <a href="{home}terms/">{t_terms}</a>
-<a href="{home}terms/#commerce">{t_commerce}</a>
 <a href="{home}support/">{t_support}</a>
 </nav>
 <p>© {year} {operator}</p>
@@ -89,7 +88,7 @@ def build():
                 root=root, home=home, other=other, other_href=f"{root}{other}/{tail}",
                 other_label=SITE["languages"][other]["label"], body=body.strip(),
                 app=html.escape(strings["app"]), nav_label=strings["nav"],
-                t_privacy=strings["privacy"], t_terms=strings["terms"], t_commerce=strings["commerce"], t_support=strings["support"],
+                t_privacy=strings["privacy"], t_terms=strings["terms"], t_support=strings["support"],
                 year=SITE["year"], operator=html.escape(SITE["operator"]), trademark=strings["trademark"],
             )
             target = OUT / lang / tail / "index.html"
