@@ -1,7 +1,8 @@
 {
-  "$comment": "operator は運営者名、contact はお問い合わせ先、effective は施行日。全ページに入る。",
+  "$comment": "operator は運営者名、contact はお問い合わせ先、effective は利用規約の施行日、privacy_effective はプライバシーポリシーの施行日、analytics_id は Google Analytics の測定ID。",
   "operator": "Shigenori Yamasaki",
   "contact": "sig.apps.support+oyogo-swim@gmail.com",
+  "analytics_id": "G-681JTJ5VHZ",
   "year": "2026",
   "languages": {
     "ja": {
@@ -12,7 +13,14 @@
       "terms": "利用規約",
       "support": "サポート",
       "effective": "2027年1月1日",
-      "trademark": "Apple、Apple Watch、iPhone は、米国その他の国や地域で登録された Apple Inc. の商標です。"
+      "trademark": "Apple、Apple Watch、iPhone は、米国その他の国や地域で登録された Apple Inc. の商標です。",
+      "privacy_effective": "2027年1月2日",
+      "consent": {
+        "label": "計測の許可",
+        "text": "このページの改善のため、Cookie を使って閲覧の状況を計測してもよいですか？",
+        "deny": "許可しない",
+        "allow": "許可する"
+      }
     },
     "en": {
       "label": "English",
@@ -22,7 +30,14 @@
       "terms": "Terms of Use",
       "support": "Support",
       "effective": "January 1, 2027",
-      "trademark": "Apple, Apple Watch, and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions."
+      "trademark": "Apple, Apple Watch, and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions.",
+      "privacy_effective": "January 2, 2027",
+      "consent": {
+        "label": "Analytics permission",
+        "text": "May we use cookies to measure visits and improve this page?",
+        "deny": "Decline",
+        "allow": "Allow"
+      }
     }
   }
 }

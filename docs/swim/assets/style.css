@@ -144,3 +144,20 @@ body:has(.hero) .site-header { background: var(--hero-top); }
   .facts { grid-template-columns: 1fr; gap: 2px; }
   .facts dd { margin-bottom: 14px; }
 }
+
+/* ---------- 計測の同意（ヨーロッパの人にだけ出すバーと、ポリシーの選び直し） ---------- */
+
+.consent { position: fixed; z-index: 10; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; gap: 12px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 40px -16px rgba(20, 30, 70, 0.45); }
+.consent[hidden], .consent-settings[hidden] { display: none; }
+.consent p { margin: 0; font-size: 15px; line-height: 1.6; }
+.consent-buttons { display: flex; gap: 10px; flex: none; }
+.consent-buttons button { flex: 1; min-height: 44px; padding: 8px 18px; border: 1px solid var(--brand); border-radius: 999px; background: transparent; color: var(--brand); font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.consent-buttons button:focus-visible { outline: 3px solid var(--brand-strong); outline-offset: 3px; }
+.consent-settings { background: var(--surface); border-radius: 20px; padding: 20px 24px; margin: 16px 0; }
+.consent-settings p { margin: 0 0 12px; }
+.consent-settings .consent-buttons { justify-content: flex-start; }
+.consent-settings .consent-buttons button { flex: none; }
+
+@media (max-width: 760px) {
+  .consent { flex-direction: column; align-items: stretch; padding: 18px 20px; }
+}
