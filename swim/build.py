@@ -71,7 +71,7 @@ def analytics_tag(page, root):
     if page not in ("index", "privacy"):
         return ""
     data = f' data-id="{html.escape(SITE["analytics_id"])}"' if page == "index" else ""
-    return f'<script src="{root}assets/analytics.js?v=1"{data}></script>\n'
+    return f'<script src="{root}assets/analytics.js?v=2"{data}></script>\n'
 
 
 def build():
