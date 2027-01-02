@@ -6,11 +6,13 @@
 <title>およGO / Oyo GO Swim</title>
 <meta name="description" content="Look back on the swims you recorded with Apple Watch, on your iPhone.">
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 <script>
   // 端末の言語が日本語なら日本語のページへ、それ以外は英語のページへ進む。
   var ja = (navigator.languages || [navigator.language || ""]).some(function (l) { return /^ja\b/i.test(l); });
-  location.replace(ja ? "ja/" : "en/");
+  // この移動で本来の参照元が失われるので、計測のために「#from=」で渡す。直接来た人は空で渡す（analytics.js が読んで消す）。
+  var from = "#from=" + encodeURIComponent(document.referrer);
+  location.replace((ja ? "ja/" : "en/") + location.search + from);
 </script>
 </head>
 <body>

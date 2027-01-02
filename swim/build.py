@@ -30,8 +30,8 @@ LAYOUT = """<!doctype html>
 <link rel="icon" href="{root}assets/icon.png">
 <link rel="apple-touch-icon" href="{root}assets/icon.png">
 <link rel="alternate" hreflang="{other}" href="{other_href}">
-<link rel="stylesheet" href="{root}assets/style.css?v=6">
-</head>
+<link rel="stylesheet" href="{root}assets/style.css?v=7">
+{analytics}</head>
 <body>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="{home}"><img src="{root}assets/icon.png" alt="" width="40" height="40">{app}</a>
@@ -50,9 +50,28 @@ LAYOUT = """<!doctype html>
 <p>© {year} {operator}</p>
 <p>{trademark}</p>
 </div></footer>
-</body>
+{banner}</body>
 </html>
 """
+
+
+# 計測の同意バー。紹介ページにだけ入れ、ヨーロッパの人にだけ analytics.js が表示する。
+BANNER = """<section class="consent" data-consent-banner aria-label="{label}" hidden>
+<p>{text} <a href="privacy/#website">{t_privacy}</a></p>
+<div class="consent-buttons">
+<button type="button" data-consent="denied">{deny}</button>
+<button type="button" data-consent="granted">{allow}</button>
+</div>
+</section>
+"""
+
+
+def analytics_tag(page, root):
+    """計測するのは紹介ページだけ。ポリシーには選び直しのためだけに入れ（測定IDなし）、規約とサポートには入れない。"""
+    if page not in ("index", "privacy"):
+        return ""
+    data = f' data-id="{html.escape(SITE["analytics_id"])}"' if page == "index" else ""
+    return f'<script src="{root}assets/analytics.js?v=1"{data}></script>\n'
 
 
 def build():
@@ -74,7 +93,7 @@ def build():
             values = {
                 "contact": SITE["contact"],
                 "operator": SITE["operator"],
-                "effective": strings["effective"],
+                "effective": strings["privacy_effective" if page == "privacy" else "effective"],
                 "app": strings["app"],
                 "root": root,
             }
@@ -90,6 +109,8 @@ def build():
                 app=html.escape(strings["app"]), nav_label=strings["nav"],
                 t_privacy=strings["privacy"], t_terms=strings["terms"], t_support=strings["support"],
                 year=SITE["year"], operator=html.escape(SITE["operator"]), trademark=strings["trademark"],
+                analytics=analytics_tag(page, root),
+                banner=BANNER.format(t_privacy=strings["privacy"], **strings["consent"]) if page == "index" else "",
             )
             target = OUT / lang / tail / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -104,7 +125,7 @@ REDIRECT = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <link rel="icon" href="../assets/icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=6">
+<link rel="stylesheet" href="../assets/style.css?v=7">
 <script>
   // 端末の言語が日本語なら日本語のページへ、それ以外は英語のページへ進む（アプリや App Store からは、言語を決めないこの URL を開く）。
   var ja = (navigator.languages || [navigator.language || ""]).some(function (l) {{ return /^ja\\b/i.test(l); }});
@@ -134,5 +155,7 @@ def build_redirects():
 
 
 if __name__ == "__main__":
+    if SITE["analytics_id"] == "G-XXXXXXXXXX":
+        print("注意: 測定IDが仮のまま。公開しない")
     build()
     build_redirects()
