@@ -47,7 +47,6 @@
     gtag("config", id, {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      cookie_path: "/oyogo/",
       page_referrer: referrer
     });
     var script = document.createElement("script");
@@ -60,9 +59,12 @@
     document.cookie.split("; ").forEach(function (pair) {
       var name = pair.split("=")[0];
       if (!/^_ga(_|$)/.test(name)) return;
-      var expired = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/oyogo/";
-      document.cookie = expired;
-      document.cookie = expired + "; domain=" + location.hostname;
+      // 保存した場所（path と domain）が一致しないと消えないので、ありうる組み合わせをすべて消す。
+      ["/", "/oyogo/"].forEach(function (path) {
+        var expired = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=" + path;
+        document.cookie = expired;
+        document.cookie = expired + "; domain=" + location.hostname;
+      });
     });
   }
 
