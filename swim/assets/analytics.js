@@ -43,12 +43,14 @@
     gtag("consent", "default", {
       analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"
     });
-    gtag("js", new Date());
-    gtag("config", id, {
+    // Google Analytics 側の設定で、config に書いた指定は無視される。js より前の set で渡す。
+    gtag("set", {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       page_referrer: referrer
     });
+    gtag("js", new Date());
+    gtag("config", id);
     var script = document.createElement("script");
     script.async = true;
     script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
